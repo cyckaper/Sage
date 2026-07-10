@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sage 研究室執行助理：將 Email 與訊息轉換成回信、行事曆、任務與追蹤。" />
+  <title>Sage｜研究室執行助理</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主要導覽">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div><strong>Sage</strong><span>研究室執行助理</span></div>
+      </div>
+      <nav>
+        <button class="nav-item active" data-view="inbox">⌂ <span>處理中心</span></button>
+        <button class="nav-item" data-view="cases">▣ <span>案件</span><b id="caseCount">0</b></button>
+        <button class="nav-item" data-view="waiting">◷ <span>等待他人</span><b id="waitingCount">0</b></button>
+        <button class="nav-item" data-view="tasks">✓ <span>任務</span><b id="taskCount">0</b></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="exportBtn">⇩ <span>匯出備份</span></button>
+        <button class="nav-item" id="clearBtn">⌫ <span>清除本機資料</span></button>
+        <p>資料預設儲存在此瀏覽器</p>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button class="mobile-menu" id="menuBtn" aria-label="開啟選單">☰</button>
+        <div><h1 id="viewTitle">處理中心</h1><p id="todayLabel"></p></div>
+        <div class="status-pill"><span></span><span id="saveStatus">已自動儲存</span></div>
+      </header>
+
+      <section id="inboxView" class="view active">
+        <div class="hero">
+          <p class="eyebrow">SAGE INTAKE</p>
+          <h2>教授現在有什麼需要處理？</h2>
+          <p>貼上 Email、LINE 訊息、會議通知或行政要求，Sage 會整理成可確認的行動方案。</p>
+          <label class="sr-only" for="sourceText">貼上要分析的內容</label>
+          <textarea id="sourceText" placeholder="例如：貼上完整 Email，包含寄件者、主旨、日期與正文……"></textarea>
+          <div class="composer-actions">
+            <div class="source-types" aria-label="內容類型">
+              <button class="chip active" data-type="email">Email</button>
+              <button class="chip" data-type="message">訊息</button>
+              <button class="chip" data-type="notice">通知／公文</button>
+              <button class="chip" data-type="notes">會議筆記</button>
+            </div>
+            <button class="primary" id="analyzeBtn">分析並提出行動建議 →</button>
+          </div>
+          <div class="privacy-note">Sage 只在您按下分析後送出內容；請勿貼入不必要的敏感個資。</div>
+        </div>
+
+        <div id="loading" class="loading hidden"><span></span><p>Sage 正在判讀內容、期限、承諾與後續工作……</p></div>
+        <div id="errorBox" class="error-box hidden"></div>
+
+        <section id="resultSection" class="results hidden" aria-live="polite">
+          <div class="decision-banner">
+            <div><p class="eyebrow">NEEDS YOUR DECISION</p><h2>您現在只需要確認以下事項</h2></div>
+            <span id="decisionCount">0 項</span>
+          </div>
+          <div id="decisions" class="decision-list"></div>
+
+          <div class="grid two">
+            <article class="card"><div class="card-head"><h3>信件摘要</h3><span id="importanceBadge" class="badge"></span></div><p id="summary"></p><div id="senderIntent" class="callout"></div></article>
+            <article class="card"><div class="card-head"><h3>Sage 判斷</h3></div><dl id="judgement" class="facts"></dl></article>
+          </div>
+
+          <article class="card reply-card">
+            <div class="card-head"><div><h3>回信草稿</h3><p id="toneLabel"></p></div><div class="button-row"><button class="secondary" id="copyReplyBtn">複製草稿</button></div></div>
+            <textarea id="replyDraft" aria-label="回信草稿"></textarea>
+            <div class="tone-actions"><span>快速調整：</span><button data-tone="professional">更正式</button><button data-tone="warm">更友善</button><button data-tone="concise">更精簡</button><button data-tone="english">英文</button><button data-tone="chinese">中文</button></div>
+          </article>
+
+          <div class="grid two">
+            <article class="card"><div class="card-head"><h3>行事曆建議</h3></div><div id="calendarSuggestion"></div><div class="button-row"><button class="secondary" id="downloadIcsBtn">下載 .ics</button></div></article>
+            <article class="card"><div class="card-head"><h3>承諾檢查</h3></div><ul id="commitments" class="check-list"></ul></article>
+          </div>
+
+          <article class="card"><div class="card-head"><h3>後續任務與派工</h3><button class="secondary" id="addTaskBtn">＋新增任務</button></div><div id="taskSuggestions" class="task-list"></div></article>
+          <div class="final-actions"><button class="secondary" id="resetBtn">處理下一件</button><button class="primary" id="saveCaseBtn">儲存為案件</button></div>
+        </section>
+      </section>
+
+      <section id="casesView" class="view"><div class="section-intro"><h2>案件</h2><p>Email、會議與任務會聚合在同一個脈絡中，不必重複搬運資料。</p></div><div id="caseList" class="stack"></div></section>
+      <section id="waitingView" class="view"><div class="section-intro"><h2>等待他人</h2><p>追蹤已寄出、已交辦、已送件但尚未收到結果的事項。</p></div><div id="waitingList" class="stack"></div></section>
+      <section id="tasksView" class="view"><div class="section-intro"><h2>任務</h2><p>只保留工作內容、負責人、期限、狀態與來源案件。</p></div><div id="allTaskList" class="stack"></div></section>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
